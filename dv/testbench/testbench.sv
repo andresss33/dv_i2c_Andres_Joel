@@ -3,11 +3,11 @@ import uvm_pkg::*;
 
 `include "dut_if.sv"
 `include "lib_test.sv"
-//`include "adc_dms_model.sv"
+
 
 module top;
   //dut if instance
-  
+  dut_if dut_if();
   //dut instance
   
   //other instances?
@@ -16,6 +16,7 @@ module top;
     $dumpfile("dump.vcd"); $dumpvars;
     $shm_open("waves.shm");
     $shm_probe("ASM");
+    run_test();
 	//reset?
   end
   
