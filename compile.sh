@@ -79,9 +79,9 @@ END
 
 #build the compilation command
 command="xrun  "
-command+="dv/testbench/testbench.sv rtl/digital_top.sv -f rtl/dut.f -sv -sysv "
+command+="dv/testbench/testbench.sv -f rtl/dut.f -sv -sysv "
 command+="-64bit -dynamic -turbo  "
-command+="-incdir . -incdir ./dv/testbench/ -incdir ./dv/testbench/tests/ -incdir ./dv/testbench/agents/i2c_agent/ -incdir ./dv/testbench/agents/clock_agent/ -incdir ./dv/testbench/models/ -incdir ./rtl/ "
+command+="-incdir . -incdir ./dv/testbench/ -incdir ./dv/testbench/tests/ -incdir ./dv/testbench/agents/i2c_agent/ -incdir ./dv/testbench/models/ -incdir ./rtl/ "
 command+="+overwrite -access +rw  "
 command+="-run  "
 command+="-stats -status  -licqueue "
@@ -107,7 +107,7 @@ while getopts dcrs:h option; do
             [ $debug -eq 1 ] && echo "option c"
             coverage=1
             command+=" -coverage all -cov_cgsample -covoverwrite "
-            ommand_regr_ini+=" -coverage all -cov_cgsample -covoverwrite "
+            command_regr_ini+=" -coverage all -cov_cgsample -covoverwrite "
             ;;
         r) # regression
             #compile only (for regressions)
@@ -159,7 +159,7 @@ echo "-----"
 [ $show_result -eq 0 ] && echo "Compilation phase"
 [ $show_result -eq 1 ] && banner
 [ $status -eq 0 ] && echo -e '\033[0;32mPASS \033[0m' || echo -e "\033[0;31mFAIL \033[0m"
-[ $status -eq 1 ] && exit
+[ $status -eq 1 ] && exit $status 
 
 #If regression, run simulations only
 [ $show_result -eq 0 ] && regression; exit

@@ -9,10 +9,10 @@ module top;
   //dut if instance
   dut_if dut_if();
   //dut instance
-  i2c_slave dut(
-    .SDA(dut_if.sda_drive),
-    .SCL(scl_drive),
-    .rst_n(reset_n),
+  digital_top dut(
+    .sdata(dut_if.sdata),
+    .sclk(dut_if.sclk),
+    .reset_n(dut_if.reset_n),
   );
   //other instances?
   
