@@ -10,6 +10,7 @@ module top;
   dut_if dut_if();
   //dut instance
   digital_top dut(
+    .clk(dut_if.clk),
     .sdata(dut_if.sdata),
     .sclk(dut_if.sclk),
     .reset_n(dut_if.reset_n),
@@ -20,6 +21,7 @@ module top;
     $dumpfile("dump.vcd"); $dumpvars;
     $shm_open("waves.shm");
     $shm_probe("ASM");
+    uvm_config_db#(virtual dut_if)::set(uvm)
 	//reset?
   end
   
