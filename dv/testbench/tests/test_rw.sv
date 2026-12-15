@@ -9,6 +9,8 @@ class test_rw extends base_test;
     phase.raise_objection(this);
     `uvm_info(get_name(), "  ** TEST **", UVM_LOW)
     
+    seq = i2c_basic_seq::type_id::create("seq");
+    seq.start(env.i2c_agt.m_seqr);
     
 	#1us;
     

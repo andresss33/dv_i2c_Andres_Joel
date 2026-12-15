@@ -19,6 +19,6 @@ class environment extends uvm_env;
   endfunction
 
   function void connect_phase(uvm_phase phase);
-  i2c_agt.monitor.port.connect()
+  //i2c_agt.monitor.port.connect()
   endfunction
 endclass : environment
