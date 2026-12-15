@@ -4,8 +4,7 @@
 `include "transaction_i2c.sv"
 
 class i2c_basic_seq extends uvm_sequence#(i2c_basic_tr);
-  //data?
-  
+
   `uvm_object_utils(i2c_basic_seq)
   
   function new(string name = "i2c_basic_seq");
@@ -14,7 +13,8 @@ class i2c_basic_seq extends uvm_sequence#(i2c_basic_tr);
 
   virtual task body();
     `uvm_info(get_type_name(), "i2c_basic_seq created", UVM_LOW)
-	//...
+    uvm_do_with(req, {req.data == 8'hFF; req.read == 8'h00});
+
   endtask : body
 endclass : i2c_basic_seq
 
