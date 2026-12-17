@@ -14,8 +14,12 @@ class environment extends uvm_env;
   super.build_phase(phase);
   
   
-	i2c_agt = i2c_agent:: type_id::create("i2c_agt", this);
-  cfg_i2c = cfg_i2c:: type_id::create("cfg_i2c", this);
+	i2c_agt = i2c_agent::type_id::create("i2c_agt", this);
+  if (!uvm_config_db#(cfg_i2c)::get(this, "", "i2c_cfg", cfg)) begin
+      cfg = cfg_i2c::type_id::create("cfg");
+    end
+  uvm_config_db#(cfg_i2c)::set(this, "i2c_agt", "i2c_cfg", cfg_i2c);
+
   endfunction
 
   function void connect_phase(uvm_phase phase);

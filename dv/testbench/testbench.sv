@@ -1,8 +1,11 @@
 import uvm_pkg::*;
-`include "uvm_macros.svh"
 
-`include "dut_if.sv"
+
+
+`include "uvm_macros.svh"
 `include "lib_test.sv"
+import i2c_pkg::*;
+
 
 
 module top;
@@ -13,7 +16,7 @@ module top;
     .clk(dut_if.clk),
     .sdata(dut_if.sdata),
     .sclk(dut_if.sclk),
-    .reset_n(dut_if.reset_n),
+    .reset_n(dut_if.reset_n)
   );
   //other instances?
   
@@ -21,7 +24,7 @@ module top;
     $dumpfile("dump.vcd"); $dumpvars;
     $shm_open("waves.shm");
     $shm_probe("ASM");
-    uvm_config_db#(virtual dut_if)::set(uvm)
+    uvm_config_db#(virtual dut_if)::set(uvm);
 	//reset?
   end
   

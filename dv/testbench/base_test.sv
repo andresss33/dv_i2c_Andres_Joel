@@ -1,4 +1,4 @@
-`include "environment.sv"
+
 
 class base_test extends uvm_test;
   
@@ -21,8 +21,8 @@ class base_test extends uvm_test;
       `uvm_fatal(get_type_name(), "No hay pointer") end
 
       wait(env.dut_vif.reset_n == 1'b1);
-      @(posedge env.dut_vif.clk):
-      `uvm_info(get_type_name(), "Reset Activado")UVM_MEDIUM;
+      @(posedge env.dut_vif.clk);
+      `uvm_info(get_type_name(), "Reset Activado", UVM_MEDIUM)
 
   endtask : wait_unreset
   

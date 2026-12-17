@@ -1,13 +1,13 @@
 `ifndef _I2C_AGT
 `define _I2C_AGT
 
-`include "transaction_i2c.sv"
-`include "monitor_i2c.sv"
-`include "driver_i2c.sv"
+
+
+
 
 class i2c_agent extends uvm_agent;
   `uvm_component_utils(i2c_agent)
-    
+
   i2c_driver driver;
   uvm_sequencer# (i2c_basic_tr) m_seqr;
   i2c_monitor monitor;

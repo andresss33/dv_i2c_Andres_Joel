@@ -79,6 +79,7 @@ END
 
 #build the compilation command
 command="xrun  "
+command+="dv/testbench/agents/i2c_agent/i2c_pkg.sv " 
 command+="dv/testbench/testbench.sv -f rtl/dut.f -sv -sysv "
 command+="-64bit -dynamic -turbo  "
 command+="-incdir . -incdir ./dv/testbench/ -incdir ./dv/testbench/tests/ -incdir ./dv/testbench/agents/i2c_agent/ -incdir ./dv/testbench/models/ -incdir ./rtl/ "
