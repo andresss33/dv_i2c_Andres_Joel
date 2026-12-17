@@ -24,7 +24,7 @@ module top;
     $dumpfile("dump.vcd"); $dumpvars;
     $shm_open("waves.shm");
     $shm_probe("ASM");
-    uvm_config_db#(virtual dut_if)::set(uvm);
+   
 	//reset?
   end
   

@@ -12,7 +12,7 @@ class cfg_i2c extends uvm_object;
   uvm_active_passive_enum is_active = UVM_ACTIVE;
 
   // Target 7-bit I2C slave address (default 7'h01 per digital_top.sv / PracticasDUT.pdf)
-  bit [6:0] slave_addr = 7'h01;
+  bit [6:0] device_addr = 7'h01;
 
   // Speed mode preset (default Standard-mode 100 kHz)
   i2c_speed_mode_e speed_mode = I2C_STANDARD_MODE;
@@ -39,7 +39,7 @@ class cfg_i2c extends uvm_object;
 
   `uvm_object_utils_begin(cfg_i2c)
     `uvm_field_enum(uvm_active_passive_enum, is_active, UVM_ALL_ON)
-    `uvm_field_int(slave_addr, UVM_ALL_ON)
+    `uvm_field_int(device_addr, UVM_ALL_ON)
     `uvm_field_enum(i2c_speed_mode_e, speed_mode, UVM_ALL_ON)
     `uvm_field_int(half_period_ns, UVM_ALL_ON)
     `uvm_field_int(t_low_ns, UVM_ALL_ON)

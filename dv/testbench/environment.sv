@@ -2,7 +2,7 @@ class environment extends uvm_env;
   `uvm_component_utils(environment)
   
   i2c_agent  i2c_agt;
-  cfg_i2c    cfg_i2c;
+  cfg_i2c    cfg;
  
   virtual dut_if dut_vif;
   
@@ -17,9 +17,9 @@ class environment extends uvm_env;
 	i2c_agt = i2c_agent::type_id::create("i2c_agt", this);
   if (!uvm_config_db#(cfg_i2c)::get(this, "", "i2c_cfg", cfg)) begin
       cfg = cfg_i2c::type_id::create("cfg");
+      uvm_config_db#(cfg_i2c)::set(this, "i2c_agt", "i2c_cfg", cfg);
     end
-  uvm_config_db#(cfg_i2c)::set(this, "i2c_agt", "i2c_cfg", cfg_i2c);
-
+  
   endfunction
 
   function void connect_phase(uvm_phase phase);

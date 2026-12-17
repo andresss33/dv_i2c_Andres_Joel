@@ -2,7 +2,7 @@
 `define _I2C_TR
 
 class i2c_basic_tr extends uvm_sequence_item;
-  byte device_addr = 1;
+  bit [6:0]device_addr = 1;
   
   rand byte addr;  //register address
   rand byte data;  //register value

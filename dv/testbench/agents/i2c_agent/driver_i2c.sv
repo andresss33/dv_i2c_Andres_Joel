@@ -122,32 +122,32 @@ class i2c_driver extends uvm_driver #(i2c_basic_tr);
     for (int i = 7; i >= 0; i--) begin
       drive_sda(b[i]);
       #(t_su_dat_ns * 1ns);     // tSU;DAT setup time before rising edge of SCL
-      drive_scl(1'b1);          // Rising edge: slave samples SDA
+      drive_scl(1'b1);          // Rising edge: device samples SDA
       #(t_high_ns * 1ns);       // tHIGH period
       drive_scl(1'b0);          // Falling edge of SCL
       #(t_hd_dat_ns * 1ns);     // tHD;DAT hold time
     end
-    drive_sda(1'b1);            // Release SDA so slave can drive ACK on 9th pulse
+    drive_sda(1'b1);            // Release SDA so device can drive ACK on 9th pulse
   endtask : set_byte
 
-  // Receive 8 bits MSB-first from slave; samples SDA at center of SCL HIGH
+  // Receive 8 bits MSB-first from device; samples SDA at center of SCL HIGH
   local task get_byte(output logic [7:0] b);
     b = 8'h00;
-    drive_sda(1'b1);            // Release SDA so slave can drive data
+    drive_sda(1'b1);            // Release SDA so device can drive data
     for (int i = 7; i >= 0; i--) begin
       #(t_su_dat_ns * 1ns);     // Remainder of tLOW before SCL rises
       drive_scl(1'b1);          // Rising edge of SCL
       #((t_high_ns / 2) * 1ns); // Sample in stable middle of SCL HIGH
       b[i] = dut_vif.sdata;
       #((t_high_ns - (t_high_ns / 2)) * 1ns);
-      drive_scl(1'b0);          // Falling edge: slave updates next bit
+      drive_scl(1'b0);          // Falling edge: device updates next bit
       #(t_hd_dat_ns * 1ns);
     end
   endtask : get_byte
 
-  // 9th clock pulse: master releases SDA and samples slave ACK (0) / NACK (1)
+  // 9th clock pulse: master releases SDA and samples device ACK (0) / NACK (1)
   local task get_ack(output logic ack);
-    drive_sda(1'b1);            // Release SDA for slave ACK
+    drive_sda(1'b1);            // Release SDA for device ACK
     #(t_su_dat_ns * 1ns);
     drive_scl(1'b1);            // 9th rising edge of SCL
     #((t_high_ns / 2) * 1ns);
@@ -194,23 +194,23 @@ class i2c_driver extends uvm_driver #(i2c_basic_tr);
       wait (dut_vif.reset_n === 1'b1);
     end
 
-    // UM10204 default: 0=WRITE, 1=READ. If dut_inverted_rw==1: 1=WRITE, 0=READ (matches rtl/i2c_slave.sv)
+    // UM10204 default: 0=WRITE, 1=READ. If dut_inverted_rw==1: 1=WRITE, 0=READ (matches rtl/i2c_device.sv)
     rw_wire = cfg.dut_inverted_rw ? ~tr.read : tr.read;
-    byte1   = {tr.slave_addr, rw_wire};
+    byte1   = {tr.device_addr, rw_wire};
 
     tr.ack1 = 1'b1;
     tr.ack2 = 1'b1;
     tr.ack3 = 1'b1;
 
     `uvm_info(get_type_name(),
-              $sformatf("Driving I2C frame: OP=%s SLAVE=0x%02h REG=0x%02h DATA=0x%02h (rw_wire=%0b, dut_inverted_rw=%0b)",
-                        tr.read ? "READ" : "WRITE", tr.slave_addr, tr.reg_addr, tr.data, rw_wire, cfg.dut_inverted_rw),
+              $sformatf("Driving I2C frame: OP=%s device=0x%02h REG=0x%02h DATA=0x%02h (rw_wire=%0b, dut_inverted_rw=%0b)",
+                        tr.read ? "READ" : "WRITE", tr.device_addr, tr.addr, tr.data, rw_wire, cfg.dut_inverted_rw),
               UVM_MEDIUM)
 
     // 1. START
     set_start();
 
-    // 2. Byte 1: {7-bit slave_addr, R/W} + ACK1
+    // 2. Byte 1: {7-bit device_addr, R/W} + ACK1
     set_byte(byte1);
     get_ack(ack_bit);
     tr.ack1 = ack_bit;
@@ -225,13 +225,13 @@ class i2c_driver extends uvm_driver #(i2c_basic_tr);
     end
 
     // 3. Byte 2: 8-bit register address + ACK2
-    set_byte(tr.reg_addr);
+    set_byte(tr.addr);
     get_ack(ack_bit);
     tr.ack2 = ack_bit;
     if (tr.ack2) begin
       `uvm_warning(get_type_name(),
-                   $sformatf("NACK received after Byte 2 (reg_addr=0x%02h) — %s",
-                             tr.reg_addr, cfg.continue_on_nack ? "continuing frame for SimVision inspection" : "aborting frame"))
+                   $sformatf("NACK received after Byte 2 (addr=0x%02h) — %s",
+                             tr.addr, cfg.continue_on_nack ? "continuing frame for SimVision inspection" : "aborting frame"))
       if (!cfg.continue_on_nack) begin
         set_stop();
         return;
@@ -240,7 +240,7 @@ class i2c_driver extends uvm_driver #(i2c_basic_tr);
 
     // 4. Byte 3: data transfer + ACK3/NACK3
     if (!tr.read) begin
-      // WRITE: master sends Byte 3 and samples slave ACK
+      // WRITE: master sends Byte 3 and samples device ACK
       set_byte(tr.data);
       get_ack(ack_bit);
       tr.ack3 = ack_bit;
@@ -249,7 +249,7 @@ class i2c_driver extends uvm_driver #(i2c_basic_tr);
                      $sformatf("NACK received after Byte 3 WRITE (data=0x%02h)", tr.data))
       end
     end else begin
-      // READ: slave drives Byte 3, master sends NACK (1'b1) on 9th clock per UM10204 Sec. 3.1.6
+      // READ: device drives Byte 3, master sends NACK (1'b1) on 9th clock per UM10204 Sec. 3.1.6
       get_byte(rx_data);
       tr.data = rx_data;
       set_ack(1'b1);

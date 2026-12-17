@@ -69,7 +69,7 @@ class i2c_monitor extends uvm_monitor;
   endtask : sample_ack
 
   // Wait for STOP condition (rising edge on SDA while SCL is HIGH) with timeout guard
-  // so monitor does not hang if the slave holds SDA LOW after an even-byte read.
+  // so monitor does not hang if the device holds SDA LOW after an even-byte read.
   local task wait_stop(output bit stop_detected);
     int unsigned timeout_ns;
     stop_detected = 1'b0;
@@ -106,17 +106,17 @@ class i2c_monitor extends uvm_monitor;
 
     tr = i2c_basic_tr::type_id::create("mon_tr");
 
-    // Byte 1: {7-bit slave_addr, R/W} + ACK1
+    // Byte 1: {7-bit device_addr, R/W} + ACK1
     sample_byte(byte1);
     sample_ack(tr.ack1);
 
-    tr.slave_addr = byte1[7:1];
+    tr.device_addr = byte1[7:1];
     tr.read       = cfg.dut_inverted_rw ? ~byte1[0] : byte1[0];
 
     // Byte 2: 8-bit register address + ACK2
     sample_byte(byte2);
     sample_ack(tr.ack2);
-    tr.reg_addr = byte2;
+    tr.addr = byte2;
 
     // Byte 3: 8-bit data + ACK3
     sample_byte(byte3);
@@ -127,7 +127,7 @@ class i2c_monitor extends uvm_monitor;
     wait_stop(stop_ok);
     if (!stop_ok) begin
       `uvm_warning(get_type_name(),
-                   $sformatf("STOP condition not observed within %0d ns (SDA may be held LOW by slave): %s",
+                   $sformatf("STOP condition not observed within %0d ns (SDA may be held LOW by device): %s",
                              cfg.t_low_ns + cfg.t_high_ns + cfg.t_su_sto_ns + cfg.t_buf_ns,
                              tr.convert2string()))
     end
