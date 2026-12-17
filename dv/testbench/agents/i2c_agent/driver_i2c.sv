@@ -54,7 +54,7 @@ class i2c_driver extends uvm_driver #(i2c_basic_tr);
   // ---------------------------------------------------------------------------
   // Internal helpers
   // ---------------------------------------------------------------------------
-  local function void load_timings();
+  virtual function void load_timings();
     // If user modified only half_period_ns from its 5000 ns default, scale symmetric timings from it
     if ((cfg.speed_mode == I2C_STANDARD_MODE) &&
         (cfg.half_period_ns != 5000) &&
@@ -76,7 +76,7 @@ class i2c_driver extends uvm_driver #(i2c_basic_tr);
   endfunction : load_timings
 
   // Pure open-drain line drivers: pull LOW actively for 0, release to 1'bz (pull-up) for 1
-  local function void drive_sda(bit val);
+  virtual function void drive_sda(bit val);
     if (val == 1'b0) begin
       dut_vif.sda_drive = 1'b1;
       dut_vif.sda_val   = 1'b0;
@@ -86,7 +86,7 @@ class i2c_driver extends uvm_driver #(i2c_basic_tr);
     end
   endfunction : drive_sda
 
-  local function void drive_scl(bit val);
+  virtual function void drive_scl(bit val);
     if (val == 1'b0) begin
       dut_vif.scl_drive = 1'b1;
       dut_vif.scl_val   = 1'b0;

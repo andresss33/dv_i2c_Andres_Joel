@@ -12,8 +12,8 @@ class i2c_basic_seq extends uvm_sequence#(i2c_basic_tr);
   endfunction
 
   virtual task body();
-    `uvm_info(get_type_name(), "i2c_basic_seq created", UVM_LOW)
-    uvm_do_with(req, {req.data == 8'hFF; req.read == 8'h00});
+    `uvm_info(get_type_name(), "i2c_basic_seq created", UVM_LOW);
+    `uvm_do_with(req, {req.data == 8'hFF; req.read == 8'h00});
 
   endtask : body
 endclass : i2c_basic_seq

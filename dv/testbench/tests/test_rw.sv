@@ -6,7 +6,8 @@ class test_rw extends base_test;
   endfunction
   
   task run_phase(uvm_phase phase);
-    phase.raise_objection(this);
+  phase.raise_objection(this);
+  
     `uvm_info(get_name(), "  ** TEST **", UVM_LOW)
     
     seq = i2c_basic_seq::type_id::create("seq");
